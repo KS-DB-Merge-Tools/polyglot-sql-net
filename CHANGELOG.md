@@ -12,7 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
-## [0.7.0] - yyyy-mm-dd
+## [0.7.0] - 2026-12-23
  
 ### Added
 
