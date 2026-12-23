@@ -1,6 +1,6 @@
 # Polyglot SQL .NET
 
-A .NET FFI wrapper for the Polyglot, a Rust SQL transpiler. Enables high-performance parsing, formatting, AST generation, and translation between more than 30 SQL dialects.
+A .NET FFI wrapper for the [Polyglot](https://github.com/tobilg/polyglot), a Rust SQL transpiler. Enables high-performance parsing, formatting, AST generation, and translation between more than 30 SQL dialects.
 
 ## How to Use
 

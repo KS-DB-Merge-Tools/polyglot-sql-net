@@ -206,4 +206,42 @@ public class AnalyzeQueryResultTests
             Assert.False(r.PathWindow);
         });
     }
+
+    [Fact]
+    public void TestColumnUsesDistinct()
+    {
+        string sql = "SELECT DISTINCT a, b FROM t";
+        var analysis = Polyglot.AnalyzeQuery(sql);
+
+        Assert.All(analysis.ColumnUses, u => Assert.Equal(ColumnUseContext.distinct, u.Context));
+        Assert.Equal(new[] { "a", "b" }, analysis.ColumnUses.Select(u => Assert.Single(u.References).Column));
+    }
+
+    [Fact]
+    public void TestColumnUsesDistinctOn()
+    {
+        string sql = "SELECT DISTINCT ON (k) a, b FROM t";
+        var analysis = Polyglot.AnalyzeQuery(sql, new AnalyzeQueryOptions { Dialect = Dialect.DuckDB });
+
+        var use = Assert.Single(analysis.ColumnUses);
+        Assert.Equal(ColumnUseContext.distinct, use.Context);
+        Assert.Equal("k", use.ExpressionSql);
+        Assert.Equal("k", Assert.Single(use.References).Column);
+        Assert.Equal("k", sql.Substring(use.Span.Start, use.Span.End - use.Span.Start));
+    }
+
+    [Fact]
+    public void TestColumnUsesTableFunctionInput()
+    {
+        string sql = "SELECT t.k, f.value AS v FROM s.t t, LATERAL FLATTEN(input => t.items) f";
+        var analysis = Polyglot.AnalyzeQuery(sql, new AnalyzeQueryOptions { Dialect = Dialect.Snowflake });
+
+        var use = Assert.Single(analysis.ColumnUses);
+        Assert.Equal(ColumnUseContext.table_function_input, use.Context);
+        Assert.Equal("t.items", use.ExpressionSql);
+        var reference = Assert.Single(use.References);
+        Assert.Equal("s.t", reference.SourceName);
+        Assert.Equal("ITEMS", reference.Column);
+        Assert.Equal(new[] { "FLATTEN" }, Assert.Single(analysis.Projections[1].Upstream).PathFunctions);
+    }
 }

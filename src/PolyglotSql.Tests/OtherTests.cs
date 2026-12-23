@@ -55,6 +55,7 @@ public class OtherTests
         Console.WriteLine($"NativeExpectedVersion: {versionInfo.NativeExpectedVersion}");
 
         Assert.False(string.IsNullOrEmpty(versionInfo.NativeRuntimeVersion));
-        Assert.StartsWith("0.6.0", versionInfo.WrapperVersion);
+        Assert.StartsWith("0.7.0", versionInfo.WrapperVersion);
+        Assert.Equal(versionInfo.NativeExpectedVersion, versionInfo.NativeRuntimeVersion);
     }
 }

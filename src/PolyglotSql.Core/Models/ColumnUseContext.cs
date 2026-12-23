@@ -9,6 +9,8 @@ namespace PolyglotSql.Models
         join,
         filter,
         group,
+        // A key of DISTINCT: a DISTINCT ON expression or (without ON) a projection that reads a column.
+        distinct,
         having,
         qualify,
         window_partition,
@@ -16,6 +18,8 @@ namespace PolyglotSql.Models
         window_frame,
         order,
         aggregate_order,
-        set_operation_filter
+        set_operation_filter,
+        // A table function argument that determines which rows are produced.
+        table_function_input
     }
 }
