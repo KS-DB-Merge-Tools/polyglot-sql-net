@@ -240,6 +240,7 @@ public class QueryAnalysisModelTests
     [InlineData("join", ColumnUseContext.join)]
     [InlineData("filter", ColumnUseContext.filter)]
     [InlineData("group", ColumnUseContext.group)]
+    [InlineData("distinct", ColumnUseContext.distinct)]
     [InlineData("having", ColumnUseContext.having)]
     [InlineData("qualify", ColumnUseContext.qualify)]
     [InlineData("window_partition", ColumnUseContext.window_partition)]
@@ -248,9 +249,11 @@ public class QueryAnalysisModelTests
     [InlineData("order", ColumnUseContext.order)]
     [InlineData("aggregate_order", ColumnUseContext.aggregate_order)]
     [InlineData("set_operation_filter", ColumnUseContext.set_operation_filter)]
+    [InlineData("table_function_input", ColumnUseContext.table_function_input)]
     public void TestColumnUseContextValues(string json, ColumnUseContext expected)
     {
         Assert.Equal(expected, JsonSerializer.Deserialize($"\"{json}\"", PolyglotJsonContext.Default.ColumnUseContext));
+        Assert.Equal($"\"{json}\"", JsonSerializer.Serialize(expected, PolyglotJsonContext.Default.ColumnUseContext));
     }
 
     [Theory]

@@ -12,6 +12,22 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+## [0.7.0] - yyyy-mm-dd
+ 
+### Added
+
+- `ColumnUseContext` members `distinct` (keys of `DISTINCT` / `DISTINCT ON`) and `table_function_input` (table function arguments, e.g. Snowflake `LATERAL FLATTEN`). Numeric values of the members after `group` are shifted
+- `LineageNode.ColumnUses` - clause-level column uses of the query (filters, join keys, etc.), filled on the root node
+- `ColumnLineageDatasetFacet.Dataset` - `INDIRECT` dependencies of the whole output dataset (join keys, filters, grouping, window and sort keys)
+
+### Changed
+
+- Update Polyglot to v0.14.11. It includes many transpilation, lineage and query analysis fixes, so generated SQL and lineage results can differ from the previous version
+
+### Fixed
+
+- `VersionInfo.NativeExpectedVersion` returned `0.5.1` regardless of the actual expected native version
+
 ## [0.6.0] - 2026-11-18
  
 ### Added

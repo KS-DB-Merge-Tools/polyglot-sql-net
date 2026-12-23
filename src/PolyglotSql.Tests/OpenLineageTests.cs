@@ -67,4 +67,47 @@ public class OpenLineageTests
         Assert.Equal("COMPLETE", result.Event.GetProperty("eventType").GetString());
         Assert.Equal("3b452093-782c-4ef2-9c0c-aafe2aa6f34d", result.Event.GetProperty("run").GetProperty("runId").GetString());
     }
+
+    [Theory]
+    [InlineData("SELECT x.a FROM t x JOIN u y ON x.id = y.id", "JOIN", "t.id,u.id")]
+    [InlineData("SELECT a FROM t WHERE b > 1", "FILTER", "t.b")]
+    [InlineData("SELECT b, SUM(a) AS s FROM t GROUP BY b", "GROUP_BY", "t.b")]
+    [InlineData("SELECT DISTINCT b FROM t", "GROUP_BY", "t.b")]
+    [InlineData("SELECT a, ROW_NUMBER() OVER (PARTITION BY b ORDER BY c) AS n FROM t", "WINDOW", "t.b,t.c")]
+    [InlineData("SELECT a FROM t ORDER BY b", "SORT", "t.b")]
+    public void TestOpenLineageDatasetDependencies(string sql, string subtype, string expectedFields)
+    {
+        var result = Polyglot.OpenLineageColumnLineage(sql, BasicOptions());
+
+        Assert.Equal(expectedFields.Split(','), result.Facet.Dataset.Select(f => $"{f.Name}.{f.Field}"));
+        Assert.All(result.Facet.Dataset, f =>
+        {
+            Assert.Equal("postgres://warehouse", f.Namespace);
+            var transformation = Assert.Single(f.Transformations);
+            Assert.Equal("INDIRECT", transformation.Type);
+            Assert.Equal(subtype, transformation.Subtype);
+            Assert.Null(transformation.Description);
+            Assert.False(transformation.Masking);
+        });
+    }
+
+    [Fact]
+    public void TestOpenLineageDatasetEmpty()
+    {
+        Assert.Empty(Polyglot.OpenLineageColumnLineage("SELECT a FROM t", BasicOptions()).Facet.Dataset);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TestOpenLineageEventDataset(bool runEvent)
+    {
+        string sql = "SELECT a FROM t WHERE b > 1";
+        var result = runEvent ? Polyglot.OpenLineageRunEvent(sql, BasicOptions()) : Polyglot.OpenLineageJobEvent(sql, BasicOptions());
+
+        var dataset = result.Event.GetProperty("outputs")[0].GetProperty("facets").GetProperty("columnLineage").GetProperty("dataset");
+        Assert.Equal(1, dataset.GetArrayLength());
+        Assert.Equal("b", dataset[0].GetProperty("field").GetString());
+        Assert.Equal("FILTER", dataset[0].GetProperty("transformations")[0].GetProperty("subtype").GetString());
+    }
 }

@@ -21,6 +21,11 @@ namespace PolyglotSql.Models
         [JsonPropertyName("downstream")]
         public List<LineageNode> Downstream { get; set; } = new List<LineageNode>();
 
+        // Clause-level dependencies of the whole query (filters, join keys, ...).
+        // Native fills them on the root node only; empty on all other nodes.
+        [JsonPropertyName("column_uses")]
+        public ColumnUseFact[] ColumnUses { get; set; } = Array.Empty<ColumnUseFact>();
+
         [JsonPropertyName("source_name")]
         public string SourceName { get; set; } = string.Empty;
 
@@ -66,6 +71,9 @@ namespace PolyglotSql.Models
 
             if (elem.TryGetProperty("source", out var src) && src.ValueKind != JsonValueKind.Null)
                 node.Source = new Expression(src.Clone());
+
+            if (elem.TryGetProperty("column_uses", out var columnUses) && columnUses.ValueKind == JsonValueKind.Array)
+                node.ColumnUses = columnUses.Deserialize(PolyglotJsonContext.Default.ColumnUseFactArray);
 
             if (elem.TryGetProperty("source_name", out var sourceName))
                 node.SourceName = sourceName.GetString() ?? string.Empty;
